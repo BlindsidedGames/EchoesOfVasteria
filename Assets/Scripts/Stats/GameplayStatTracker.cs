@@ -573,6 +573,7 @@ namespace TimelessEchoes.Stats
 
         private void AddRunRecord(GameData.RunRecord record)
         {
+            GameplayAnalytics.Run(record, currentRunScalingMode, estimatedSeconds);
             if (record == null || record.Distance <= 0f) return;
             recentRuns.Add(record);
             MapRunHistory.Compact(recentRuns, previousRuns);

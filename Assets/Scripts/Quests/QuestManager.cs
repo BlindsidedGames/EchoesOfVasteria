@@ -525,6 +525,8 @@ namespace TimelessEchoes.Quests
             QuestProgressChanged?.Invoke(inst.data, progress);
             var wasReady = inst.ReadyForTurnIn;
             inst.ReadyForTurnIn = progress >= 1f;
+            if (!wasReady && inst.ReadyForTurnIn && !NeedsAcceptance(inst.data))
+                GameplayAnalytics.QuestReady(inst.data.questId, CanTurnInAtCurrentLocation(inst.data));
             if (wasReady != inst.ReadyForTurnIn)
             {
                 // Rebuild and re-sort the noticeboard when readiness changes so ready quests float to the top.
@@ -543,6 +545,7 @@ namespace TimelessEchoes.Quests
             if (inst == null) return false;
             if (TownQuestReveal.IsPlaying) return false;
             if (!CanTurnInAtCurrentLocation(inst.data)) return false;
+            if (inst.ReadyForTurnIn && !NeedsAcceptance(inst.data)) GameplayAnalytics.QuestReady(inst.data.questId, true);
             // Validate every equipment reward before consuming quest resources or completing it.
             foreach (var reward in inst.data.rewards)
                 if (reward.type == QuestData.RewardType.Equipment &&
@@ -660,6 +663,7 @@ namespace TimelessEchoes.Quests
             {
                 Debug.LogError($"Immediate save after quest completion failed: {ex}");
             }
+            GameplayAnalytics.Quest(id, "completed");
             reveal?.Play(id);
             return true;
         }
@@ -852,6 +856,7 @@ namespace TimelessEchoes.Quests
             inst.ui = null;
 
             active[quest.questId] = inst;
+            if (isNewQuest) GameplayAnalytics.Quest(quest.questId, "available");
             if (((isNewQuest && AutoPinActiveQuests) || quest.autoPin) && !IsInstantQuest(quest))
             {
                 var pins = oracle.saveData.PinnedQuests;
@@ -910,6 +915,13 @@ namespace TimelessEchoes.Quests
             RefreshNoticeboard();
         }
 
+        internal void ObserveTownHandIns()
+        {
+            foreach (var inst in active.Values)
+                if (inst.ReadyForTurnIn && !NeedsAcceptance(inst.data) && CanTurnInAtCurrentLocation(inst.data))
+                    GameplayAnalytics.QuestReady(inst.data.questId, true);
+        }
+
         public bool CanTurnInAtCurrentLocation(QuestData quest) => quest != null &&
             GameManager.Instance != null && GameManager.Instance.IsInTown && !GameManager.Instance.RunLoadingActive;
 
@@ -927,6 +939,8 @@ namespace TimelessEchoes.Quests
                 if (!Blindsided.Oracle.oracle.saveData.Quests.TryGetValue(questId, out var record))
                     Blindsided.Oracle.oracle.saveData.Quests[questId] = record = new GameData.QuestRecord();
                 record.Accepted = true;
+                GameplayAnalytics.Quest(questId, "accepted");
+                if (inst.ReadyForTurnIn) GameplayAnalytics.QuestReady(questId, true);
                 foreach (var grant in inst.data.acceptanceResources)
                     if (grant.resource != null && grant.amount > 0)
                         ResourceManager.Instance.Add(grant.resource, grant.amount, trackStats: false);

@@ -125,6 +125,7 @@ namespace TimelessEchoes.UI.Toolkit
                 {
                     yield return Explain("OpeningTutorialComplete", "You’re ready to explore. Open Quests to choose what to work on next.", "quests");
                     data.General.MapStatisticsTutorialStage = 9;
+                    GameplayAnalytics.First("tutorial");
                     FindAnyObjectByType<ToolkitNavigationScreen>()?.HighlightQuests();
                 }
                 else if ((!gm || gm.IsInTown) && GraphStatisticsGuidance.Eligible &&

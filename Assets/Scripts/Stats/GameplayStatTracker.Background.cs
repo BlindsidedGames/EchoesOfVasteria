@@ -13,6 +13,7 @@ namespace TimelessEchoes.Stats
         {
             if (!RunInProgress) return;
             if (combat) echoKills++; else echoTasks++;
+            if ((combat ? echoKills : echoTasks) == 1) GameplayAnalytics.First(combat ? "echo_kill" : "echo_task");
         }
 
         public void AdvanceEstimatedRun(BackgroundRunEstimator.Step step)

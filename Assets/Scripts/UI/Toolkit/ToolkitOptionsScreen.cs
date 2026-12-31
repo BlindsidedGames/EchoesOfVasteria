@@ -265,6 +265,17 @@ namespace TimelessEchoes.UI.Toolkit
             toggle.AddToClassList("settings-labelled-toggle");
             var label = ToolkitGameplay.L(toggle, "", "eov-options-label");
             ToolkitLocalization.Bind(label, "options.skip-restart-countdown", "Skip restart countdown");
+            var sharing = ActionButton(frame, "gameplay-stats", () =>
+            { GameplayAnalytics.Enabled = !GameplayAnalytics.Enabled; RefreshValues(); }, 24, false);
+            sharing.AddToClassList("settings-labelled-toggle");
+            sharing.style.marginTop = 6;
+            sharing.style.height = StyleKeyword.Auto;
+            sharing.style.minHeight = 24;
+            sharing.style.maxWidth = Length.Percent(100);
+            var sharingLabel = ToolkitGameplay.L(sharing, "", "eov-options-label");
+            sharingLabel.style.whiteSpace = WhiteSpace.Normal;
+            sharingLabel.style.flexShrink = 1;
+            ToolkitLocalization.Bind(sharingLabel, "options.gameplay-stats", "Share gameplay stats (random install ID)");
             if (BackgroundRunPrototype.Available)
             {
                 var background = ActionButton(frame, "background-progress", () =>
@@ -375,6 +386,7 @@ namespace TimelessEchoes.UI.Toolkit
             buttons["portrait-fullscreen"].EnableInClassList("active", ToolkitDisplayPreferences.DefaultPortraitFullscreen);
             buttons["portrait-compact"].EnableInClassList("active", !ToolkitDisplayPreferences.DefaultPortraitFullscreen);
             SetToggle("skip-restart-countdown", GameManager.SkipRestartCountdown);
+            SetToggle("gameplay-stats", GameplayAnalytics.Enabled);
             if (buttons.ContainsKey("background-progress"))
             {
                 var hardcore = Oracle.oracle?.saveData?.Hardcore == true;
