@@ -256,6 +256,7 @@ namespace TimelessEchoes.UI.Toolkit
                 oracle.saveData.Hardcore = wasHardcore;
                 status.text = T("character.save-failed", "Your character could not be saved. Please try again."); return;
             }
+            if (!owner.Created) GameplayAnalytics.First("character");
             Hide();
         }
         public void Hide()

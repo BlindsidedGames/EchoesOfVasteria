@@ -759,6 +759,9 @@ namespace TimelessEchoes
                 cloudSpawner?.ResetClouds(false);
             }
 
+            GameplayAnalytics.StartRun(IsInTown, resume != null, statTracker ? statTracker.MaxRunDistance : 0);
+            if (resume == null && CurrentGenerationConfig && CurrentGenerationConfig.name == "Mines")
+                GameplayAnalytics.First("mines");
             IsInTown = false;
             tavernUI?.SetActive(false);
             mapUI?.SetActive(true);
@@ -1231,6 +1234,8 @@ namespace TimelessEchoes
                 }
 
                 IsInTown = true;
+                GameplayAnalytics.First("return");
+                Quests.QuestManager.Instance?.ObserveTownHandIns();
                 if (Blindsided.Oracle.oracle?.saveData != null && runEndedByReaper) Blindsided.Oracle.oracle.saveData.General.FirstReapTownVisited = true;
                 tavernUI?.SetActive(true);
                 mapUI?.SetActive(false);

@@ -17,6 +17,7 @@ namespace TimelessEchoes
     public partial class GameManager
     {
         private bool backgroundSuspended, backgroundSettling, backgroundDemoStarted, activityVisible;
+        internal bool SettlingBackground => backgroundSettling;
         private float backgroundTimeScale = 1, nextBackgroundForecast;
         public bool BackgroundProgressPaused => backgroundSuspended || backgroundSettling || resumeScheduled ||
             runLoadingActive || RunRestorePending;
@@ -264,6 +265,9 @@ namespace TimelessEchoes
                     tasks = forecast?.Tasks, kills = forecast?.Kills, stopReason = forecast?.StopReason,
                     resources = (statTracker ? statTracker.TotalResourcesGathered : 0) - initialResources,
                     checkpointUtcTicks = now.Ticks, prototype = true };
+                GameplayAnalytics.Background(report.map, report.awaySeconds, report.fieldsSeconds, report.sampleCount,
+                    report.estimatedSeconds, report.distance ?? 0, report.reaps ?? 0, report.deaths ?? 0,
+                    report.tasks ?? 0, report.kills ?? 0, report.resources);
                 try
                 {
                     var json = JsonConvert.SerializeObject(report, Formatting.Indented);

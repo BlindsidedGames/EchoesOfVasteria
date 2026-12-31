@@ -385,6 +385,7 @@ namespace Blindsided
             if (!loaded) return;
 
             AccumulatePlayTime(Time.unscaledDeltaTime);
+            TimelessEchoes.GameplayAnalytics.Tick();
         }
 
         internal void AccumulatePlayTime(float unscaledDeltaSeconds)
@@ -495,6 +496,7 @@ namespace Blindsided
         {
             if (oracle != this)
                 return;
+            if (paused) TimelessEchoes.GameplayAnalytics.Tick(true);
 
 #if UNITY_IOS && !UNITY_EDITOR && EOV_BACKGROUND_PROTOTYPE
             if (!paused)
@@ -949,6 +951,7 @@ namespace Blindsided
                     Character = TimelessEchoes.Characters.CharacterProfile.Fresh(),
                     DateStarted = DateTime.UtcNow.ToString(CultureInfo.InvariantCulture)
                 });
+                TimelessEchoes.GameplayAnalytics.FreshSave();
                 yield break;
             }
 
@@ -975,6 +978,7 @@ namespace Blindsided
                 }
 
                 PublishLoadedData(freshData);
+                TimelessEchoes.GameplayAnalytics.FreshSave();
                 HandleSaveResult(replacement, index, replacedLineage: true);
                 yield break;
             }
@@ -1906,6 +1910,7 @@ namespace Blindsided
                     resetRuntime: true,
                     clearTransientState: true,
                     "The fresh replacement was committed successfully to disk");
+                if (runtimeReloadSucceeded) TimelessEchoes.GameplayAnalytics.FreshSave();
                 return runtimeReloadSucceeded;
             }
             finally

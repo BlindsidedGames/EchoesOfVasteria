@@ -91,6 +91,7 @@ namespace TimelessEchoes.Gear
             {
                 Debug.LogError($"EquipmentController: Equipment-change notification failed for slot '{slot}'. {ex}");
             }
+            if (equipmentLoaded) GameplayAnalytics.First("equip");
 
             return true;
         }

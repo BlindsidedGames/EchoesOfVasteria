@@ -346,6 +346,7 @@ namespace TimelessEchoes.Buffs
                 foreach (var c in spawned)
                     if (c != null)
                         buff.echoes.Add(c);
+                if (buff.echoes.Count > 0) GameplayAnalytics.First(isAuto ? "auto_echo" : "manual_echo");
             }
 
             return true;
