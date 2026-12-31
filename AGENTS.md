@@ -1,5 +1,26 @@
 # Echoes of Vasteria agent guidance
 
+## Git workflow
+
+- Check the remote, fetch `origin/main`, inspect `git status -sb` and
+  `git worktree list`. Resume the existing task branch or start a short
+  `Matt/<feature>` branch from that fetched tip. Use a separate worktree
+  if the primary checkout is busy. Preserve other tasks and local edits.
+- Review the staged diff, run `python .github/scripts/check-project.py`
+  against the fetched base and test affected flows in Unity with isolated
+  saves. Keep captures, local build helpers and vendor restores out of commits.
+  Inspect TMP atlas and Addressables changes separately from authored content.
+- Use one PR per task. Describe the changes, checks and gaps. On sign-off
+  recheck the reviewed head and base, squash ordinary feature PRs and verify
+  the result on main. Fast-forward idle primary checkouts. Retire only the
+  task's verified branches and clean, inactive linked checkouts after checking
+  ignored files. Report unfinished work with its branch, commit and checkout.
+- A merge does not authorize a player release. For approved releases build
+  from the same pinned main commit on both machines. After verifying each
+  store, tag that source and record platform builds, rollout states and
+  verification gaps in a GitHub release. Keep upload and public availability
+  separate. Keep private build records outside Git.
+
 If `AGENTS.local.md` exists in this checkout, read it before local builds or
 deployments. It contains machine-specific paths and release procedures and is
 gitignored. Keep credentials and private deployment notes out of tracked files.
